@@ -148,8 +148,7 @@ export default function Records() {
     const [highestLosses, setHighestLosses] = useState([])
     const [lowestWins,    setLowestWins]    = useState([])
     const [careerLuck,    setCareerLuck]    = useState([])
-    const [luckLoaded,    setLuckLoaded]    = useState(false)
-    const [luckLoading,   setLuckLoading]   = useState(false)
+    const [luckStatus,    setLuckStatus]    = useState('idle')   // idle → loading → done | failed
 
     const standingsSort   = useSortable(standings,      'win_pct',         'desc')
     // # column: equal values of the sorted column share a rank
@@ -221,16 +220,16 @@ export default function Records() {
         })
     }, [])
 
-    useEffect(() => {
-        if (tab !== 'bullshit' || luckLoaded || luckLoading) return
-        setLuckLoading(true)
-        // Career totals over every season, the in-progress one included, summed by the API
-        getCareerLuck().then(rows => {
-            setCareerLuck(rows)
-            setLuckLoaded(true)
-            setLuckLoading(false)
-        })
-    }, [tab, luckLoaded, luckLoading])
+    // Career luck loads the first time the Bullshit tab opens; after a failure, reopening it retries.
+    // Career totals over every season, the in-progress one included, summed by the API
+    const openTab = (next) => {
+        setTab(next)
+        if (next !== 'bullshit' || luckStatus === 'loading' || luckStatus === 'done') return
+        setLuckStatus('loading')
+        getCareerLuck()
+            .then(rows => { setCareerLuck(rows); setLuckStatus('done') })
+            .catch(() => setLuckStatus('failed'))
+    }
 
     const heatmapPlurality = useMemo(() => {
         const result = {}
@@ -480,7 +479,7 @@ export default function Records() {
                 data
                 tabs={TAB_LABELS}
                 activeTab={TABS.indexOf(tab)}
-                onTabChange={i => setTab(TABS[i])}
+                onTabChange={i => openTab(TABS[i])}
                 title="ALL-TIME RECORDS"
                 subtitle={subtitle}
             >
@@ -721,7 +720,9 @@ export default function Records() {
                                     Bullshit formula: actual wins minus expected wins based on weekly score vs rest of field.
                                     More negative = more bullshit. Aggregated across all seasons, including the current season in progress.
                                 </Note>
-                                {luckLoading ? (
+                                {luckStatus === 'failed' ? (
+                                    <div className="rw-loading">Couldn't load the Bullshit Index. Open the tab again to retry.</div>
+                                ) : luckStatus !== 'done' ? (
                                     <div className="rw-loading">Loading...</div>
                                 ) : (
                                     <div className="table-wrap">
