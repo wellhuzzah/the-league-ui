@@ -197,6 +197,11 @@ export default function Records() {
     const subtitle = seasonYears.length
         ? `${seasonYears.length} SEASONS · ${Math.min(...seasonYears)}–${Math.max(...seasonYears)}`
         : ''
+    // Standings and season totals read finished seasons only (the other lists include the current one)
+    const liveSeason = seasonList.find(s => s.in_progress)?.season
+    const finishedNote = (
+        <Note>Completed seasons only.{liveSeason && ` The ${liveSeason} season counts once it's final.`}</Note>
+    )
 
     useEffect(() => {
         getRecordsSummary().then(s => {
@@ -219,7 +224,7 @@ export default function Records() {
     useEffect(() => {
         if (tab !== 'bullshit' || luckLoaded || luckLoading) return
         setLuckLoading(true)
-        // Career totals over finished seasons, summed by the API
+        // Career totals over every season, the in-progress one included, summed by the API
         getCareerLuck().then(rows => {
             setCareerLuck(rows)
             setLuckLoaded(true)
@@ -497,6 +502,7 @@ export default function Records() {
                         {tab === 'standings' && (
                             <div className="rw-block">
                                 <SecHead>All-Time Standings</SecHead>
+                                {finishedNote}
                                 <label className="rw-msort">
                                     <span className="rw-ctl-lbl">Sort</span>
                                     <select className="rw-select" value={standingsSort.sortKey} onChange={e => standingsSort.handleSort(e.target.value)}>
@@ -576,10 +582,12 @@ export default function Records() {
                                 </div>
                                 <div className="rw-block">
                                     <SecHead>Highest Season Point Totals</SecHead>
+                                    {finishedNote}
                                     {seasonTable(highSeasonSort, highSeasonFold, highSeasonRanks, true)}
                                 </div>
                                 <div className="rw-block">
                                     <SecHead>Lowest Season Point Totals</SecHead>
+                                    {finishedNote}
                                     {seasonTable(lowSeasonSort, lowSeasonFold, lowSeasonRanks, false)}
                                 </div>
                             </div>
