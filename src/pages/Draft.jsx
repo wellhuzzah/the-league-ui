@@ -480,12 +480,15 @@ export default function Draft() {
     const [tab,            setTab]            = useState('board')
     const [viewingAll,     setViewingAll]     = useState(false)
     const [boardData,      setBoardData]      = useState(null)
-    const [teamData,       setTeamData]       = useState(null)
-    const [valueData,      setValueData]      = useState(null)
+    const [loadedYear,     setLoadedYear]     = useState(null)   // the season boardData belongs to
     const [historyData,    setHistoryData]    = useState(null)
     const [historyLoaded,  setHistoryLoaded]  = useState(false)
     const [historyLoading, setHistoryLoading] = useState(false)
-    const [loading,        setLoading]        = useState(true)
+    // One call per season serves all three tabs: the board, its value table, and the By Team
+    // grouping (done here from the board). Season All (viewingAll) loads its own history.
+    const valueData = boardData?.value ?? null
+    const teamData  = useMemo(() => boardData && draftByTeam(boardData), [boardData])
+    const loading   = !viewingAll && (!selectedYear || loadedYear !== selectedYear)
     const [isMobile,       setIsMobile]       = useState(() => window.innerWidth <= 600)
     const [mobileOwner,    setMobileOwner]    = useState('')
 
@@ -509,33 +512,17 @@ export default function Draft() {
         })
     }, [])
 
+    // A response for a season that is no longer selected is dropped. A failed load ends loading
+    // with no data, as before.
     useEffect(() => {
         if (!selectedYear) return
-        setLoading(true)
-        // One call per season serves all three tabs: the board, its value table, and the By Team
-        // grouping (done here from the board)
-        if (tab === 'board') {
-            getDraft(selectedYear)
-                .then(d => { setBoardData(d); setValueData(d.value) })
-                .finally(() => setLoading(false))
-        } else if (tab === 'byteam') {
-            getDraft(selectedYear)
-                .then(d => setTeamData(draftByTeam(d)))
-                .finally(() => setLoading(false))
-        } else if (tab === 'value') {
-            if (viewingAll) {
-                setLoading(false)
-            } else if (valueData?.season === Number(selectedYear)) {
-                setLoading(false)
-            } else {
-                getDraft(selectedYear)
-                    .then(d => setValueData(d.value))
-                    .finally(() => setLoading(false))
-            }
-        } else {
-            setLoading(false)
-        }
-    }, [selectedYear, tab, viewingAll])
+        let live = true
+        getDraft(selectedYear).then(
+            d  => { if (live) { setBoardData(d); setLoadedYear(selectedYear) } },
+            () => { if (live) { setBoardData(null); setLoadedYear(selectedYear) } },
+        )
+        return () => { live = false }
+    }, [selectedYear])
 
     const handleTabChange = (i) => {
         setTab(TABS[i])
@@ -543,7 +530,7 @@ export default function Draft() {
     }
 
     const resetYear = (y) => {
-        setSelectedYear(y); setBoardData(null); setTeamData(null); setValueData(null)
+        setSelectedYear(y); setBoardData(null)
         setViewingAll(false); setTab('board')
         navigate(`/draft/${y}`)
     }

@@ -52,8 +52,17 @@ export default function HeadToHead() {
     const [teams,    setTeams]    = useState([])
     const [selectA,  setSelectA]  = useState(teamIdA || '')
     const [selectB,  setSelectB]  = useState(teamIdB || '')
-    const [h2h,      setH2h]      = useState(null)
-    const [loading,  setLoading]  = useState(false)
+    // The matchup in the URL, and the last one loaded: { key, data }, data null if the load failed
+    const pairKey = teamIdA && teamIdB ? `${teamIdA}/${teamIdB}` : null
+    const [h2hResult, setH2hResult] = useState(null)
+    const h2h     = h2hResult && h2hResult.key === pairKey ? h2hResult.data : null
+    const loading = pairKey !== null && h2hResult?.key !== pairKey
+    // The pickers follow the URL when it changes (Go, a link, Back)
+    const [syncedPair, setSyncedPair] = useState(pairKey)
+    if (pairKey !== syncedPair) {
+        setSyncedPair(pairKey)
+        if (pairKey) { setSelectA(teamIdA); setSelectB(teamIdB) }
+    }
     const [filter,   setFilter]   = useState('all') // all | regular | playoffs
 
     const [randomH2H,        setRandomH2H]        = useState(null)
@@ -113,15 +122,16 @@ export default function HeadToHead() {
         fetchAllTeams().then(setTeams)
     }, [])
 
+    // A response for a matchup that is no longer in the URL is dropped
     useEffect(() => {
-        if (!teamIdA || !teamIdB) return
-        setSelectA(teamIdA)
-        setSelectB(teamIdB)
-        setLoading(true)
-        getH2H(teamIdA, teamIdB)
-            .then(setH2h)
-            .finally(() => setLoading(false))
-    }, [teamIdA, teamIdB])
+        if (!pairKey) return
+        let live = true
+        getH2H(teamIdA, teamIdB).then(
+            data => { if (live) setH2hResult({ key: pairKey, data }) },
+            ()   => { if (live) setH2hResult({ key: pairKey, data: null }) },
+        )
+        return () => { live = false }
+    }, [pairKey, teamIdA, teamIdB])
 
     const handleGo = () => {
         if (selectA && selectB && selectA !== selectB) {

@@ -70,7 +70,8 @@ function SeasonPage() {
     const [mvp,  setMvp]                  = useState(null)
     const [selectedYear, setSelectedYear] = useState(year || null)
     const [tab, setTab]                   = useState('standings')
-    const [loading, setLoading]           = useState(true)
+    const [loadedYear, setLoadedYear]     = useState(null)   // the season the data above belongs to
+    const loading = !selectedYear || loadedYear !== selectedYear
 
     const standingsSort = useSortable(standings, 'final_standing', 'asc')
     const luckSort      = useSortable(luck, 'luck', 'asc')
@@ -93,21 +94,23 @@ function SeasonPage() {
         })
     }, [])
 
-    // Load all data for selected year
+    // Load all data for selected year. A response for a year that is no longer selected is dropped.
     useEffect(() => {
         if (!selectedYear) return
-        setLoading(true)
+        let live = true
         // One call; a missing part comes back empty (e.g. no top scorer before 2018, when box
         // scores start), and an unknown season leaves the whole page empty.
         getSeason(selectedYear)
             .catch(() => ({ standings: [], weekly_scores: [], luck: [], top_scorer: null }))
             .then(d => {
+                if (!live) return
                 setStandings(d.standings)
                 setWeekly(d.weekly_scores)
                 setLuck(d.luck)
                 setMvp(d.top_scorer)
-                setLoading(false)
+                setLoadedYear(selectedYear)
             })
+        return () => { live = false }
     }, [selectedYear])
 
     const handleYearChange = (e) => {

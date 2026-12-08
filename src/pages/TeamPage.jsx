@@ -347,10 +347,18 @@ export default function TeamPage() {
     const { teamId } = useParams()
     const navigate = useNavigate()
     const [teams,         setTeams]         = useState([])
-    const [team,          setTeam]          = useState(null)
+    const [teamResult,    setTeamResult]    = useState(null)   // { id, data }, data null if the load failed
     const [listLoading,   setListLoading]   = useState(true)
-    const [detailLoading, setDetailLoading] = useState(false)
     const [detailTab,     setDetailTab]     = useState('seasons')
+    // The header keeps the last team loaded until the next one arrives; the panel shows Loading
+    const team          = teamId ? teamResult?.data ?? null : null
+    const detailLoading = !!teamId && teamResult?.id !== teamId
+    // A new team opens on Season History
+    const [tabTeamId, setTabTeamId] = useState(teamId)
+    if (teamId !== tabTeamId) {
+        setTabTeamId(teamId)
+        setDetailTab('seasons')
+    }
     const [isMobile,      setIsMobile]      = useState(() => window.innerWidth <= 600)
 
     useEffect(() => {
@@ -360,15 +368,18 @@ export default function TeamPage() {
     }, [])
 
     useEffect(() => {
-        setListLoading(true)
         fetchAllTeams().then(setTeams).finally(() => setListLoading(false))
     }, [])
 
+    // A response for a team that is no longer in the URL is dropped
     useEffect(() => {
-        if (!teamId) { setTeam(null); setDetailLoading(false); return }
-        setDetailTab('seasons')
-        setDetailLoading(true)
-        fetchTeam(Number(teamId)).then(setTeam).finally(() => setDetailLoading(false))
+        if (!teamId) return
+        let live = true
+        fetchTeam(Number(teamId)).then(
+            data => { if (live) setTeamResult({ id: teamId, data }) },
+            ()   => { if (live) setTeamResult({ id: teamId, data: null }) },
+        )
+        return () => { live = false }
     }, [teamId])
 
     const c = team?.career
