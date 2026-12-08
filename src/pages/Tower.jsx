@@ -257,6 +257,7 @@ function TowerSprite({ rung=0, shake=false, beacon=false, scale=5 }) {
 	const reduceMotion = usePrefersReducedMotion()    // no jiggle and no beacon pulse; the red flash stays
 	const [shakeXY, setShakeXY] = useState([0,0])
 	useEffect(() => {
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- the shake ending (or reduced motion) re-centers the sprite
 		if(!shake||reduceMotion){setShakeXY([0,0]);return}
 		let i=0
 		const seq=[[-2,1],[2,-1],[-1,2],[1,-2],[-2,0],[2,0],[0,0]]
@@ -736,6 +737,7 @@ export default function Tower() {
 	useEffect(() => {
 		if (phase !== 'playing' || !currentQ || selected !== null) return
 		questionStartRef.current = performance.now()
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- the bar resets at the same moment the clock starts
 		setElapsed(0)
 		const id = setInterval(() => {
 			const ms = performance.now() - questionStartRef.current
@@ -798,6 +800,7 @@ export default function Tower() {
 
 	// Fire victory celebration when the player hits a perfect score
 	useEffect(() => {
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- once per perfect round; correct only changes when a question is scored
 		if (correct >= QUESTION_COUNT) setVictoryKey(k => k + 1)
 	}, [correct])
 

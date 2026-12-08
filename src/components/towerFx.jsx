@@ -351,9 +351,12 @@ import { usePrefersReducedMotion } from '../utils/motion'
     }, []);
 
     const N = 22;
+    // Random spread, made once per burst (memo with no deps); a re-made set would only change the pattern
     const particles = useMemo(() => {
       return Array.from({ length: N }, (_, i) => {
+        // eslint-disable-next-line react-hooks/purity -- see above
         const angle = (i / N) * Math.PI * 2 + Math.random() * 0.18;
+        // eslint-disable-next-line react-hooks/purity -- see above
         const speed = 14 + Math.random() * 10;
         return { angle, speed };
       });
@@ -414,6 +417,7 @@ import { usePrefersReducedMotion } from '../utils/motion'
     useEffect(() => {
       if (victory === lastV.current) return;
       lastV.current = victory;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- a reset victory count clears the plane; runs only when victory changes
       if (victory === 0) { setRun(null); return; }
       // small delay after fireworks start
       const t = setTimeout(() => {
