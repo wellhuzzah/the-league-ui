@@ -92,7 +92,7 @@ function SeasonPage() {
                 navigate(`/seasons/${latest}`, { replace: true })
             }
         })
-    }, [])
+    }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once, on first load: selectedYear is the year the page opened on
 
     // Load all data for selected year. A response for a year that is no longer selected is dropped.
     useEffect(() => {

@@ -81,7 +81,7 @@ import { usePrefersReducedMotion } from '../utils/motion'
       const ro = new ResizeObserver(update);
       ro.observe(ref.current);
       return () => ro.disconnect();
-    }, []);
+    }, [ref]);
     return size;
   }
 

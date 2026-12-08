@@ -510,7 +510,7 @@ export default function Draft() {
                 navigate(`/draft/${latest}`, { replace: true })
             }
         })
-    }, [])
+    }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once, on first load: selectedYear is the year the page opened on
 
     // A response for a season that is no longer selected is dropped. A failed load ends loading
     // with no data, as before.

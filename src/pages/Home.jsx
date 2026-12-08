@@ -27,7 +27,7 @@ export default function Home() {
         }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
-    }, [active])
+    }, [active, navigate])
 
     return (
         <div className="scene scene-home">
