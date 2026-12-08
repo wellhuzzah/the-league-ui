@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // dist is the live build; dist-pre-phase3 and dist-pre-phase5 are rollback builds (untracked)
+  globalIgnores(['dist', 'dist-*']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
