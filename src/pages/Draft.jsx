@@ -530,8 +530,9 @@ export default function Draft() {
     }
 
     const resetYear = (y) => {
+        // Stays on the current tab: one load per season serves them all
         setSelectedYear(y); setBoardData(null)
-        setViewingAll(false); setTab('board')
+        setViewingAll(false)
         navigate(`/draft/${y}`)
     }
 
@@ -618,10 +619,10 @@ export default function Draft() {
                 activeTab={TABS.indexOf(tab)}
                 onTabChange={handleTabChange}
                 title="DRAFT HISTORY"
-                season={selectedYear}
+                season={tab === 'search' ? undefined : selectedYear}   // Player Search spans every season
                 onSeasonPrev={onSeasonPrev}
                 onSeasonNext={onSeasonNext}
-                onSeasonAll={handleSeasonAll}
+                onSeasonAll={tab === 'value' ? handleSeasonAll : undefined}   // only Steals & Busts has an all-seasons view
                 seasonAllActive={viewingAll}
                 style={tab === 'board' ? { width: 'min(1440px, calc(100vw - 48px))' } : undefined}
             >
