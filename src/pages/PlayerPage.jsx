@@ -337,7 +337,8 @@ function PlayerSearch({ playerId }) {
     const navigate = useNavigate()
     const [query,            setQuery]            = useState('')
     const [ambiguousPlayers, setAmbiguousPlayers] = useState(null)
-    const [noResults,        setNoResults]        = useState(null)    // the query that matched nobody
+    const [didYouMean,       setDidYouMean]       = useState(false)   // ambiguousPlayers are spelling suggestions
+    const [noResults,       setNoResults]        = useState(null)    // the query that matched nobody
     const [searching,        setSearching]        = useState(false)
     const [error,            setError]            = useState(null)
 
@@ -370,11 +371,14 @@ function PlayerSearch({ playerId }) {
         setSearching(true)
         setError(null)
         try {
-            // One row per ESPN player id whose name matches; several → the "which one?" list
-            const { players } = await searchPlayers(q)
-            setAmbiguousPlayers(players.length > 1 ? players : null)
+            // One row per ESPN player id whose name matches; several → the "which one?" list.
+            // fuzzy: no name matched, these are the closest spellings → "did you mean?", even for one.
+            const { players, fuzzy } = await searchPlayers(q)
+            const choose = players.length > 1 || (fuzzy && players.length > 0)
+            setAmbiguousPlayers(choose ? players : null)
+            setDidYouMean(fuzzy)
             setNoResults(players.length === 0 ? q : null)
-            if (players.length === 1) {
+            if (players.length === 1 && !fuzzy) {
                 navigate(playerPath(players[0].espn_player_id))
             } else if (showingCard) {
                 navigate('/players')
@@ -407,7 +411,8 @@ function PlayerSearch({ playerId }) {
             {showingCard && <PlayerCard key={playerId} id={playerId} />}
 
             {!showingCard && ambiguousPlayers && (
-                <PlayerChooser players={ambiguousPlayers} onSelect={p => navigate(playerPath(p.espn_player_id))} />
+                <PlayerChooser players={ambiguousPlayers} heading={didYouMean ? 'Did you mean?' : undefined}
+                               onSelect={p => navigate(playerPath(p.espn_player_id))} />
             )}
 
             {!showingCard && !ambiguousPlayers && (

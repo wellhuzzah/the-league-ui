@@ -7,10 +7,11 @@ const yearSpan = (seasons) =>
     seasons.length > 1 ? `${seasons[0]}–${seasons[seasons.length - 1]}` : String(seasons[0])
 
 // "Which one?": the players a name search matched (/players/search rows), one button each.
-export default function PlayerChooser({ players, onSelect }) {
+// heading "Did you mean?" when they are spelling suggestions (the search's fuzzy flag).
+export default function PlayerChooser({ players, onSelect, heading = 'Which one?' }) {
     return (
         <div>
-            <h2 className="rw-label">Which one?</h2>
+            <h2 className="rw-label">{heading}</h2>
             <div className="rw-choose">
                 {players.map(p => (
                     <button key={p.espn_player_id} type="button" onClick={() => onSelect(p)}>

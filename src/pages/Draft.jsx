@@ -148,6 +148,7 @@ function DraftByTeam({ data }) {
 function PlayerSearch() {
     const [query,     setQuery]     = useState('')
     const [choices,   setChoices]   = useState(null)
+    const [didYouMean, setDidYouMean] = useState(false)   // choices are spelling suggestions
     const [results,   setResults]   = useState(null)    // { query, times_drafted, results }
     const [searching, setSearching] = useState(false)
     const [error,     setError]     = useState(null)
@@ -167,9 +168,12 @@ function PlayerSearch() {
         setChoices(null)
         setResults(null)
         try {
-            const drafted = (await searchPlayers(q)).players.filter(p => p.drafted > 0)
-            if (drafted.length === 1) await showPlayer(drafted[0].espn_player_id)
-            else if (drafted.length > 1) setChoices(drafted)
+            // fuzzy: no name matched, these are the closest spellings → "did you mean?", even for one
+            const { players, fuzzy } = await searchPlayers(q)
+            const drafted = players.filter(p => p.drafted > 0)
+            setDidYouMean(fuzzy)
+            if (drafted.length === 1 && !fuzzy) await showPlayer(drafted[0].espn_player_id)
+            else if (drafted.length > 0) setChoices(drafted)
             else setResults({ query: q, times_drafted: 0, results: [] })
         } catch {
             setError('Search failed — try again')
@@ -199,7 +203,8 @@ function PlayerSearch() {
 
             {error && <p className="rw-note" style={{ color: 'var(--loss)' }}>{error}</p>}
 
-            {choices && <PlayerChooser players={choices} onSelect={handleChoose} />}
+            {choices && <PlayerChooser players={choices} onSelect={handleChoose}
+                                       heading={didYouMean ? 'Did you mean?' : undefined} />}
 
             {results && (
                 results.times_drafted === 0 ? (
