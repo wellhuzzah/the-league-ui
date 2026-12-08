@@ -423,10 +423,10 @@ import { usePrefersReducedMotion } from '../utils/motion'
     }, [victory, H]);
 
     if (!run) return null;
-    return <BannerPlaneRun {...run} W={W} H={H} onDone={() => setRun(null)} />;
+    return <BannerPlaneRun {...run} W={W} onDone={() => setRun(null)} />;
   }
 
-  function BannerPlaneRun({ t0, y, W, H, onDone }) {
+  function BannerPlaneRun({ t0, y, W, onDone }) {
     const [tick, setTick] = useState(0);
     useEffect(() => {
       let raf;
@@ -529,13 +529,13 @@ import { usePrefersReducedMotion } from '../utils/motion'
     return (
       <g>
         {runs.map((r) => (
-          <BlimpRun key={r.id} {...r} W={W} H={H} />
+          <BlimpRun key={r.id} {...r} W={W} />
         ))}
       </g>
     );
   }
 
-  function BlimpRun({ t0, y, dur, msg, W, H }) {
+  function BlimpRun({ t0, y, dur, msg, W }) {
     const [tick, setTick] = useState(0);
     useEffect(() => {
       let raf;

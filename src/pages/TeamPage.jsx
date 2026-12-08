@@ -125,22 +125,12 @@ const DETAIL_TABS     = ['seasons', 'h2h', 'boxscores', 'waivers']
 const DETAIL_TAB_LBLS = ['Season History', 'Head-to-Head', 'Box Scores', 'Waivers']
 
 function TeamDetailPanel({ team, tab }) {
-    const [bestWeeks,      setBestWeeks]      = useState([])
+    // Best weeks and position totals come with the team (GET /teams/{id})
+    const bestWeeks      = team.best_weeks      ?? []
+    const positionTotals = team.position_totals ?? []
     const bestWeekFold  = useTieFold(bestWeeks, 20)    // top 20; 3+ tied at the cutoff fold
     const bestWeekRows  = bestWeekFold.shown(bestWeeks)
     const bestWeekRanks = competitionRanks(bestWeekRows, r => r.points_scored)
-    const [positionTotals, setPositionTotals] = useState([])
-    const [bsLoading,      setBsLoading]      = useState(false)
-    const [bsLoaded,       setBsLoaded]       = useState(false)
-
-    // Best weeks and position totals come with the team (GET /teams/{id})
-    useEffect(() => {
-        if (tab !== 'boxscores' || bsLoaded) return
-        setBestWeeks(team.best_weeks)
-        setPositionTotals(team.position_totals)
-        setBsLoaded(true)
-        setBsLoading(false)
-    }, [tab, bsLoaded, team])
 
     const c = team.career
 
@@ -254,85 +244,81 @@ function TeamDetailPanel({ team, tab }) {
 
             {/* Box Scores */}
             {tab === 'boxscores' && (
-                bsLoading ? (
-                    <div className="rw-loading">Loading...</div>
-                ) : (
-                    <div className="rw-stack">
-                        <div className="rw-block">
-                            <h2 className="rw-label">Top Individual Performances</h2>
-                            <p className="rw-note">Highest single-week scores on this roster · 2018–2025</p>
-                            <div className="table-wrap">
-                                <table className="rw-table rw-ranked rw-2line">
-                                    <thead>
-                                        <tr>
-                                            <th className="num">#</th>
-                                            <th>Player</th>
-                                            <th>Pos</th>
-                                            <th className="num">Pts</th>
-                                            <th className="num">Season</th>
-                                            <th className="num">Week</th>
-                                            <th>Opp</th>
-                                            <th>Type</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {bestWeekRows.map((row, i) => {
-                                            const rank = bestWeekRanks[i]
-                                            const rep  = i > 0 && bestWeekRanks[i - 1] === rank
-                                            const tie  = rep || bestWeekRanks[i + 1] === rank
-                                            return (
-                                                <tr key={i} className={tie ? 'tie' : undefined}>
-                                                    <td className={cx('rank', rep && 'rep')}>{rank}</td>
-                                                    <td className="name m1"><PlayerName id={row.espn_player_id} name={row.player_name} /></td>
-                                                    <td className="m1 p-sp"><PosChip position={row.position} /><TeamChip abbrev={row.nfl_team} name={row.nfl_team_name} title={`NFL team in Week ${row.week}`} /></td>
-                                                    <td className={cx('num key mk', rank === 1 && 'top')}>{Number(row.points_scored).toFixed(1)}</td>
-                                                    <td className="num meta gap-r m2 m2s">{row.season}</td>
-                                                    <td className="num meta m2 p-sp">W{row.week}</td>
-                                                    <td className="soft m2 p-lbl" data-ml="vs">{row.opponent}</td>
-                                                    <td className="m2 m-tag p-dot">
-                                                        <GameTag game={row} regular={<span className="meta" style={{ fontSize: 12 }}>Reg</span>} />
-                                                    </td>
-                                                </tr>
-                                            )
-                                        })}
-                                        <TieFoldLine data fold={bestWeekFold} format={r => Number(r.points_scored).toFixed(1)} colSpan={8} />
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div className="rw-block">
-                            <h2 className="rw-label">Points by Position per Season</h2>
-                            <p className="rw-note">Total points scored by each position group · 2018–2025; each position's best season in gold</p>
-                            <div className="table-wrap">
-                                <table className="rw-table rw-board">
-                                    <thead>
-                                        <tr>
-                                            <th className="num stick">Season</th>
-                                            {POSITIONS.map(pos => <th key={pos} className="num">{pos}</th>)}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {positionTotals.map(s => {
-                                            const byPos = {}
-                                            s.positions.forEach(p => { byPos[p.position] = p.total_points })
-                                            return (
-                                                <tr key={s.season}>
-                                                    <td className="num name stick">{s.season}</td>
-                                                    {POSITIONS.map(pos => (
-                                                        <td key={pos} className={cx('num', !byPos[pos] ? 'dash' : byPos[pos] === posBest[pos] ? 'cell-top' : undefined)}>
-                                                            {byPos[pos] ? Number(byPos[pos]).toFixed(1) : '—'}
-                                                        </td>
-                                                    ))}
-                                                </tr>
-                                            )
-                                        })}
-                                    </tbody>
-                                </table>
-                            </div>
+                <div className="rw-stack">
+                    <div className="rw-block">
+                        <h2 className="rw-label">Top Individual Performances</h2>
+                        <p className="rw-note">Highest single-week scores on this roster · 2018–2025</p>
+                        <div className="table-wrap">
+                            <table className="rw-table rw-ranked rw-2line">
+                                <thead>
+                                    <tr>
+                                        <th className="num">#</th>
+                                        <th>Player</th>
+                                        <th>Pos</th>
+                                        <th className="num">Pts</th>
+                                        <th className="num">Season</th>
+                                        <th className="num">Week</th>
+                                        <th>Opp</th>
+                                        <th>Type</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {bestWeekRows.map((row, i) => {
+                                        const rank = bestWeekRanks[i]
+                                        const rep  = i > 0 && bestWeekRanks[i - 1] === rank
+                                        const tie  = rep || bestWeekRanks[i + 1] === rank
+                                        return (
+                                            <tr key={i} className={tie ? 'tie' : undefined}>
+                                                <td className={cx('rank', rep && 'rep')}>{rank}</td>
+                                                <td className="name m1"><PlayerName id={row.espn_player_id} name={row.player_name} /></td>
+                                                <td className="m1 p-sp"><PosChip position={row.position} /><TeamChip abbrev={row.nfl_team} name={row.nfl_team_name} title={`NFL team in Week ${row.week}`} /></td>
+                                                <td className={cx('num key mk', rank === 1 && 'top')}>{Number(row.points_scored).toFixed(1)}</td>
+                                                <td className="num meta gap-r m2 m2s">{row.season}</td>
+                                                <td className="num meta m2 p-sp">W{row.week}</td>
+                                                <td className="soft m2 p-lbl" data-ml="vs">{row.opponent}</td>
+                                                <td className="m2 m-tag p-dot">
+                                                    <GameTag game={row} regular={<span className="meta" style={{ fontSize: 12 }}>Reg</span>} />
+                                                </td>
+                                            </tr>
+                                        )
+                                    })}
+                                    <TieFoldLine data fold={bestWeekFold} format={r => Number(r.points_scored).toFixed(1)} colSpan={8} />
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-                )
+
+                    <div className="rw-block">
+                        <h2 className="rw-label">Points by Position per Season</h2>
+                        <p className="rw-note">Total points scored by each position group · 2018–2025; each position's best season in gold</p>
+                        <div className="table-wrap">
+                            <table className="rw-table rw-board">
+                                <thead>
+                                    <tr>
+                                        <th className="num stick">Season</th>
+                                        {POSITIONS.map(pos => <th key={pos} className="num">{pos}</th>)}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {positionTotals.map(s => {
+                                        const byPos = {}
+                                        s.positions.forEach(p => { byPos[p.position] = p.total_points })
+                                        return (
+                                            <tr key={s.season}>
+                                                <td className="num name stick">{s.season}</td>
+                                                {POSITIONS.map(pos => (
+                                                    <td key={pos} className={cx('num', !byPos[pos] ? 'dash' : byPos[pos] === posBest[pos] ? 'cell-top' : undefined)}>
+                                                        {byPos[pos] ? Number(byPos[pos]).toFixed(1) : '—'}
+                                                    </td>
+                                                ))}
+                                            </tr>
+                                        )
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             )}
 
             {/* Waivers */}

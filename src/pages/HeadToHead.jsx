@@ -148,10 +148,6 @@ export default function HeadToHead() {
     const teamA = teams.find(t => String(t.team_id) === String(selectA))
     const teamB = teams.find(t => String(t.team_id) === String(selectB))
 
-    const aWins = games.filter(g => g.winner === 'A').length
-    const bWins = games.filter(g => g.winner === 'B').length
-    const ties  = games.filter(g => g.winner === 'TIE').length
-
     // Highlights and the game count leave out toilet bowl games, like the record (the API's counts)
     const allH2hGames = (h2h?.games || []).filter(g => !isToiletGame(g))
     const blowout  = allH2hGames.length ? allH2hGames.reduce((a, b) => b.margin       > a.margin       ? b : a) : null

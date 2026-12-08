@@ -113,12 +113,6 @@ function SeasonPage() {
         return () => { live = false }
     }, [selectedYear])
 
-    const handleYearChange = (e) => {
-        const y = e.target.value
-        setSelectedYear(y)
-        navigate(`/seasons/${y}`)
-    }
-
     // A T column only for a season with a tie
     const hasDraws = standings.some(r => r.draws > 0)
 

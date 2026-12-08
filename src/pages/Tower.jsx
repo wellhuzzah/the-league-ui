@@ -688,7 +688,7 @@ export default function Tower() {
 			setSelected(null)
 			setSubmitted(false)
 			setPhase('playing')
-		} catch (e) {
+		} catch {
 			setError('Could not load questions. Is the API running?')
 			setPhase('landing')
 		}
