@@ -204,7 +204,7 @@ function PlayerSearch() {
             {error && <p className="rw-note" style={{ color: 'var(--loss)' }}>{error}</p>}
 
             {choices && <PlayerChooser players={choices} onSelect={handleChoose}
-                                       heading={didYouMean ? 'Did you mean?' : undefined} />}
+                                       didYouMean={didYouMean} />}
 
             {results && (
                 results.times_drafted === 0 ? (

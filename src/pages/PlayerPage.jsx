@@ -411,7 +411,7 @@ function PlayerSearch({ playerId }) {
             {showingCard && <PlayerCard key={playerId} id={playerId} />}
 
             {!showingCard && ambiguousPlayers && (
-                <PlayerChooser players={ambiguousPlayers} heading={didYouMean ? 'Did you mean?' : undefined}
+                <PlayerChooser players={ambiguousPlayers} didYouMean={didYouMean}
                                onSelect={p => navigate(playerPath(p.espn_player_id))} />
             )}
 
