@@ -483,8 +483,8 @@ export default function Records() {
                 title="ALL-TIME RECORDS"
                 subtitle={subtitle}
             >
-                {/* Stat stamps */}
-                {!loading && standings.length > 0 && (
+                {/* Stat stamps: the All-Time Standings tab only */}
+                {!loading && tab === 'standings' && standings.length > 0 && (
                     <div className="rw-stamps">
                         <StatStamp label="Wins"       value={mostWins.total_wins}                           caption={mostWins.owner} />
                         <StatStamp label="Win%"       value={(bestPct.win_pct * 100).toFixed(1) + '%'}      caption={bestPct.owner} />

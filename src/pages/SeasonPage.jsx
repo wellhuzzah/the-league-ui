@@ -45,9 +45,9 @@ function useSortable(data, defaultKey, defaultDir = 'desc') {
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-// The Playoffs tab is added only for the season in progress
-const TABS       = ['standings', 'weekly', 'luck', 'wire', 'bracket', 'awards']
-const TAB_LABELS = ['Standings', 'Weekly Scores', 'Bullshit Index', 'Waiver Wire', 'Playoffs', 'Awards']
+// The Playoffs tab, right after Weekly Scores, is added only for the season in progress
+const TABS       = ['standings', 'weekly', 'bracket', 'luck', 'wire', 'awards']
+const TAB_LABELS = ['Standings', 'Weekly Scores', 'Playoffs', 'Bullshit Index', 'Waiver Wire', 'Awards']
 
 // Standings tags from ESPN's playoff picture (API playoff.tag), in the key's order
 const PLAYOFF_TAGS = {
@@ -203,13 +203,13 @@ function SeasonPage() {
                 activeTab={tabs.indexOf(shownTab)}
                 onTabChange={i => setTab(tabs[i])}
                 title="SEASON STANDINGS"
-                subtitle={selectedYear ? `CAMPAIGN ${selectedYear} · ${standings.length} TEAMS` : ''}
+                subtitle={selectedYear ? `CAMPAIGN ${selectedYear}` : ''}
                 season={selectedYear}
                 onSeasonPrev={onSeasonPrev}
                 onSeasonNext={onSeasonNext}
             >
-                {/* Stat stamps */}
-                {!loading && (
+                {/* Stat stamps: the Standings tab only */}
+                {!loading && shownTab === 'standings' && (
                     <div className="rw-stamps">
                         <StatStamp
                             label="High Score"
