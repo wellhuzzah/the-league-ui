@@ -92,8 +92,8 @@ export default function SeasonAwards({ season }) {
                 <h2 className="rw-label">Games</h2>
                 <p className="rw-note">
                     {inProgress && <>In progress · through week {throughWeek}, so any of these can still change. </>}
-                    High and low score count every game, as the stamps above do; the rest leave out the toilet
-                    bowl, as the Records page does. Ties not included. This isn&rsquo;t soccer.
+                    Toilet bowl games don&rsquo;t count, as on the Records page, so high and low score can
+                    differ from the stamps above, which count every game. Ties not included. This isn&rsquo;t soccer.
                 </p>
                 <div className="rw-awards">
                     <GameAward title="High Score" g={a.high_score} />
