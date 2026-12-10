@@ -383,9 +383,9 @@ function ValueSection({ label, picks, showSeason = false, posAvgPpg = null, defa
 // ── Steals & Busts tab ───────────────────────────────────────────────────────
 
 function ValueTab({ data, viewingAll, historyData, historyLoading, scoringYears, onPickYear }) {
-    // Kickers and D/STs have no value; a keeper can be a steal but not a bust (app/draft_value.py)
+    // Kickers and D/STs have no value; keepers count both ways (app/draft_value.py)
     const steals = useMemo(() => (data?.picks || []).filter(p => p.value > 0), [data])
-    const busts  = useMemo(() => (data?.picks || []).filter(p => p.value < 0 && !p.is_keeper), [data])
+    const busts  = useMemo(() => (data?.picks || []).filter(p => p.value < 0), [data])
 
     const posAvgPpg = useMemo(() => {
         const allPicks = data?.picks || []
@@ -619,7 +619,7 @@ export default function Draft() {
                             <StatStamp
                                 label="BUST"
                                 value={`#${valueData.bust.overall_pick}`}
-                                caption={<><PlayerName id={valueData.bust.espn_player_id} name={valueData.bust.player_name} />{` · ${finish(valueData.bust)} · ${valueData.bust.season_points} pts`}</>}
+                                caption={<><PlayerName id={valueData.bust.espn_player_id} name={valueData.bust.player_name} />{`${valueData.bust.is_keeper ? ' ★' : ''} · ${finish(valueData.bust)} · ${valueData.bust.season_points} pts`}</>}
                             />
                         )}
                         {firstK && (

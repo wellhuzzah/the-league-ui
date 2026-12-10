@@ -145,6 +145,7 @@ export default function SeasonAwards({ season }) {
                                 title="Draft Bust" p={a.draft_bust} points={a.draft_bust?.points} tone="minus"
                                 detail={a.draft_bust && <>
                                     {a.draft_bust.position}{a.draft_bust.pos_rank} · RD {a.draft_bust.round_num}, #{a.draft_bust.overall_pick} by <Owner id={a.draft_bust.team_id} name={a.draft_bust.owner} />
+                                    {a.draft_bust.is_keeper && ' · keeper'}
                                 </>}
                             />
                         </div>
