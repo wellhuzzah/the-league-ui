@@ -5,6 +5,15 @@ import { PlayerOverlayContext, loadPlayerCard } from '../utils/playerOverlay'
 import { isPlayerId, playerPath } from '../utils/playerId'
 import { lazyPage } from '../utils/lazyPage'
 import CardSkeleton from './CardSkeleton'
+import ErrorBoundary from './ErrorBoundary'
+
+// In the dialog when the card's chunk won't load (after lazyPage's one reload) or the card crashed
+const cardError = (
+    <p className="rw-note" style={{ color: 'var(--loss)', margin: 0 }}>
+        Couldn&rsquo;t load this player.{' '}
+        <button type="button" className="rw-btn" onClick={() => window.location.reload()}>Reload</button>
+    </p>
+)
 
 // The player card over any page, driven by ?player=:id (the page's other search params are kept).
 // Mounted once in App, around the routes; the dialog is portalled to <body>, out of the Scene layout.
@@ -134,9 +143,11 @@ function OverlayDialog({ id, navKey, onClose, startOn }) {
                         {isPlayerId(id) && <Link to={playerPath(id)} className="rw-ov-full">Open full page ↗</Link>}
                         <button type="button" className="rw-ov-x" onClick={requestClose} aria-label="Close">✕</button>
                     </div>
-                    <Suspense fallback={<CardSkeleton />}>
-                        <PlayerCard key={id} id={id} layout="overlay" startOn={startOn} />
-                    </Suspense>
+                    <ErrorBoundary key={id} fallback={cardError}>
+                        <Suspense fallback={<CardSkeleton />}>
+                            <PlayerCard key={id} id={id} layout="overlay" startOn={startOn} />
+                        </Suspense>
+                    </ErrorBoundary>
                 </div>
             </div>
         </dialog>
