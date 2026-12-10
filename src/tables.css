@@ -478,6 +478,20 @@ button.placard-tab { line-height: inherit; }
 .rw-tile .v { font-size: 28px; font-weight: 800; line-height: 1.1; color: var(--cream); font-variant-numeric: tabular-nums; }
 .rw-tile .l { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--steel-1); margin-top: 6px; }
 
+/* Season awards: stat stamps in a grid, at most three a row, one a row on phones */
+.rw-awards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 24px) / 3)), 1fr)); }
+.rw-awards.two { grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 12px) / 2)), 1fr)); }
+.rw-data .rw-awards .stat-stamp { min-width: 0; }
+.rw-award .val { font-variant-numeric: tabular-nums; }
+.rw-award.plus .val { color: var(--win); }
+.rw-award.minus .val { color: var(--loss); }
+.rw-data .rw-award .cap { line-height: 1.45; }
+.rw-data .rw-award .cap.who { font-size: 13px; font-weight: 600; color: var(--cream); margin-top: 4px; }
+.rw-award .ow { color: inherit; text-decoration: none; }
+.rw-award .cap:not(.who) .ow { color: var(--cream); }
+.rw-award .ow:hover { color: var(--amber-glow); text-decoration: underline; }
+.rw-award .ow:focus-visible { outline: 2px solid var(--amber-glow); outline-offset: 1px; }
+
 /* Same-name player chooser */
 /* Rows share the parent's columns (subgrid), so the chip column fits the widest PosChip + TeamChip
    pair and every name starts at the same x */
