@@ -46,8 +46,8 @@ function useSortable(data, defaultKey, defaultDir = 'desc') {
 // ── Main component ────────────────────────────────────────────────────────────
 
 // The Playoffs tab is added only for the season in progress
-const TABS       = ['standings', 'awards', 'weekly', 'luck', 'wire', 'bracket']
-const TAB_LABELS = ['Standings', 'Awards', 'Weekly Scores', 'Bullshit Index', 'Waiver Wire', 'Playoffs']
+const TABS       = ['standings', 'weekly', 'luck', 'wire', 'bracket', 'awards']
+const TAB_LABELS = ['Standings', 'Weekly Scores', 'Bullshit Index', 'Waiver Wire', 'Playoffs', 'Awards']
 
 // Standings tags from ESPN's playoff picture (API playoff.tag), in the key's order
 const PLAYOFF_TAGS = {

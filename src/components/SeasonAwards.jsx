@@ -91,9 +91,8 @@ export default function SeasonAwards({ season }) {
             <div className="rw-block rw-fill">
                 <h2 className="rw-label">Games</h2>
                 <p className="rw-note">
-                    {inProgress && <>In progress · through week {throughWeek}, so any of these can still change. </>}
-                    Toilet bowl games don&rsquo;t count, as on the Records page, so high and low score can
-                    differ from the stamps above, which count every game. Ties not included. This isn&rsquo;t soccer.
+                    {inProgress && <>In progress · through week {throughWeek}. </>}
+                    Ties not included. This isn&rsquo;t soccer.
                 </p>
                 <div className="rw-awards">
                     <GameAward title="High Score" g={a.high_score} />
@@ -123,11 +122,6 @@ export default function SeasonAwards({ season }) {
                 <>
                     <div className="rw-block rw-fill">
                         <h2 className="rw-label">Players</h2>
-                        <p className="rw-note">
-                            Regular-season points. MVP and waiver-wire MVP count points in the starting lineup;
-                            the draft awards count points on any roster and leave out keepers, kickers and D/STs.
-                            Steals come from round 6 on, busts from round 1.
-                        </p>
                         <div className="rw-awards two">
                             <PlayerAward
                                 title="MVP" p={a.mvp} points={a.mvp?.total_points}
@@ -143,6 +137,7 @@ export default function SeasonAwards({ season }) {
                                 title="Draft Steal" p={a.draft_steal} points={a.draft_steal?.points}
                                 detail={a.draft_steal && <>
                                     {a.draft_steal.position} · RD {a.draft_steal.round_num}, #{a.draft_steal.overall_pick} by <Owner id={a.draft_steal.team_id} name={a.draft_steal.owner} />
+                                    {a.draft_steal.is_keeper && ' · keeper'}
                                 </>}
                             />
                             <PlayerAward
@@ -157,10 +152,6 @@ export default function SeasonAwards({ season }) {
 
                     <div className="rw-block rw-fill">
                         <h2 className="rw-label">Lineups</h2>
-                        <p className="rw-note">
-                            Regular season. The best possible lineup takes the roster&rsquo;s top QB, 2 RB, 2 WR, TE, D/ST
-                            and K, plus the best RB, WR or TE left at flex. Players on IR don&rsquo;t count.
-                        </p>
                         <div className="rw-awards">
                             <Award
                                 title="Benchwarmer"
