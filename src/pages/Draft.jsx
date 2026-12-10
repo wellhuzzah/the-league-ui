@@ -274,32 +274,18 @@ function useSortable(defaultKey, defaultDir = 'desc') {
 
 // ── Value table ───────────────────────────────────────────────────────────────
 
-function ValueTable({ picks, showSeason = false, showPosRank = false, posAvgPpg = null, defaultSortKey = 'value_gap', defaultSortDir = 'desc', limit, cutoff, cutoffFormat }) {
+// Value and Pos Rank (his finish at his position that season) come from the API (app/draft_value.py)
+function ValueTable({ picks, showSeason = false, posAvgPpg = null, defaultSortKey = 'value', defaultSortDir = 'desc', limit, cutoff, cutoffFormat }) {
     const sort = useSortable(defaultSortKey, defaultSortDir)
     const { sortKey, sortDir } = sort
     const showPpgDelta = posAvgPpg != null
 
-    const posRankArr = useMemo(() => {
-        if (!showPosRank) return null
-        const byPos = {}
-        picks.forEach((p, i) => {
-            if (!byPos[p.position]) byPos[p.position] = []
-            byPos[p.position].push({ i, pts: p.season_points })
-        })
-        const ranks = new Array(picks.length).fill(null)
-        for (const group of Object.values(byPos)) {
-            const sorted = [...group].sort((a, b) => b.pts - a.pts)
-            sorted.forEach(({ i }, rank) => { ranks[i] = rank + 1 })
-        }
-        return ranks
-    }, [picks, showPosRank])
-
-    const enriched = useMemo(() => picks.map((p, i) => {
+    const enriched = useMemo(() => picks.map(p => {
         const ppg = p.weeks_active > 0 ? p.season_points / p.weeks_active : null
         const avgPpg = posAvgPpg?.[p.position] ?? null
         const ppg_delta = ppg != null && avgPpg != null ? ppg - avgPpg : null
-        return { ...p, pos_rank: posRankArr ? posRankArr[i] : null, ppg_delta }
-    }), [picks, posRankArr, posAvgPpg])
+        return { ...p, ppg_delta }
+    }), [picks, posAvgPpg])
 
     const sorted = useMemo(() => [...enriched].sort((a, b) => {
         const av = a[sortKey], bv = b[sortKey]
@@ -313,7 +299,7 @@ function ValueTable({ picks, showSeason = false, showPosRank = false, posAvgPpg 
     const fold = useTieFold(enriched, cutoff ?? Infinity)
     const unfolded = fold.shown(sorted)
     const visible = limit != null ? unfolded.slice(0, limit) : unfolded
-    const columns = 6 + showSeason + showPosRank + showPpgDelta
+    const columns = 7 + showSeason + showPpgDelta
     const th = (label, k, cls) => (
         <SortTh label={label} sortKey={k} sort={sort} text={['player_name', 'owner', 'position'].includes(k)} className={cls} />
     )
@@ -329,8 +315,8 @@ function ValueTable({ picks, showSeason = false, showPosRank = false, posAvgPpg 
                         {th('Draft', 'overall_pick')}
                         {th('Owner', 'owner')}
                         {th('Pts', 'season_points')}
-                        {showPosRank && th('Pos Rank', 'pos_rank')}
-                        {th('Value', 'value_gap')}
+                        {th('Pos Rank', 'pos_rank')}
+                        {th('Value', 'value')}
                         {showPpgDelta && th('vs Pos', 'ppg_delta')}
                     </tr>
                 </thead>
@@ -346,11 +332,9 @@ function ValueTable({ picks, showSeason = false, showPosRank = false, posAvgPpg 
                             <td className="num meta m2 p-sp">{pickLabel(p)}</td>
                             <td className="name m1 p-dot">{p.owner}</td>
                             <td className="num m2 p-lbl" data-ml="Pts">{p.season_points.toFixed(1)}</td>
-                            {showPosRank && (
-                                <td className="num soft m2 p-lbl" data-ml="Rank">{p.pos_rank ? ordinal(p.pos_rank) : '—'}</td>
-                            )}
-                            <td className={cx('num key mk', signCls(p.value_gap))}>
-                                {p.value_gap > 0 ? `+${p.value_gap}` : p.value_gap}
+                            <td className="num soft m2 p-lbl" data-ml="Rank">{p.pos_rank ? ordinal(p.pos_rank) : '—'}</td>
+                            <td className={cx('num key mk', signCls(p.value))}>
+                                {p.value != null ? signed(p.value, 1) : '—'}
                             </td>
                             {showPpgDelta && (
                                 <td className={cx('num m2 p-lbl', signCls(p.ppg_delta))} data-ml="vs Pos" style={{ fontWeight: 700 }}>
@@ -368,7 +352,7 @@ function ValueTable({ picks, showSeason = false, showPosRank = false, posAvgPpg 
 
 // ── Expandable section wrapper ────────────────────────────────────────────────
 
-function ValueSection({ label, picks, showSeason = false, showPosRank = false, posAvgPpg = null, defaultSortKey, defaultSortDir, cutoff, cutoffFormat }) {
+function ValueSection({ label, picks, showSeason = false, posAvgPpg = null, defaultSortKey, defaultSortDir, cutoff, cutoffFormat }) {
     const [expanded, setExpanded] = useState(false)
     return (
         <div className="rw-block">
@@ -385,7 +369,6 @@ function ValueSection({ label, picks, showSeason = false, showPosRank = false, p
             <ValueTable
                 picks={picks}
                 showSeason={showSeason}
-                showPosRank={showPosRank}
                 posAvgPpg={posAvgPpg}
                 defaultSortKey={defaultSortKey}
                 defaultSortDir={defaultSortDir}
@@ -399,12 +382,10 @@ function ValueSection({ label, picks, showSeason = false, showPosRank = false, p
 
 // ── Steals & Busts tab ───────────────────────────────────────────────────────
 
-const NOT_STEALS = new Set(['K', 'D/ST'])
-
 function ValueTab({ data, viewingAll, historyData, historyLoading, scoringYears, onPickYear }) {
-    // No kickers or defenses: same rule as the API's NOT_STEALS (draft.py)
-    const steals = useMemo(() => (data?.picks || []).filter(p => p.value_gap > 0 && !NOT_STEALS.has(p.position)), [data])
-    const busts  = useMemo(() => (data?.picks || []).filter(p => p.value_gap < 0), [data])
+    // Kickers and D/STs have no value; a keeper can be a steal but not a bust (app/draft_value.py)
+    const steals = useMemo(() => (data?.picks || []).filter(p => p.value > 0), [data])
+    const busts  = useMemo(() => (data?.picks || []).filter(p => p.value < 0 && !p.is_keeper), [data])
 
     const posAvgPpg = useMemo(() => {
         const allPicks = data?.picks || []
@@ -428,14 +409,11 @@ function ValueTab({ data, viewingAll, historyData, historyLoading, scoringYears,
         }
         return (
             <div className="rw-stack">
-                <p className="rw-note">
-                    Value is pick number minus actual finish rank among all drafted players that season. Higher value, the more they outperformed their draft slot. Aggregated across all seasons.
-                </p>
-                {/* top 25 each: steals ranked by value, busts by season points */}
-                <ValueSection label="All-Time Steals" picks={historyData.steals} showSeason defaultSortKey="value_gap"    defaultSortDir="desc"
-                              cutoff={25} cutoffFormat={p => `+${p.value_gap}`} />
-                <ValueSection label="All-Time Busts"  picks={historyData.busts}  showSeason defaultSortKey="value_gap" defaultSortDir="asc"
-                              cutoff={25} cutoffFormat={p => `${p.season_points.toFixed(1)} pts`} />
+                {/* top 25 each: the highest values and the lowest */}
+                <ValueSection label="All-Time Steals" picks={historyData.steals} showSeason defaultSortKey="value" defaultSortDir="desc"
+                              cutoff={25} cutoffFormat={p => signed(p.value, 1)} />
+                <ValueSection label="All-Time Busts"  picks={historyData.busts}  showSeason defaultSortKey="value" defaultSortDir="asc"
+                              cutoff={25} cutoffFormat={p => signed(p.value, 1)} />
             </div>
         )
     }
@@ -460,13 +438,8 @@ function ValueTab({ data, viewingAll, historyData, historyLoading, scoringYears,
     }
     return (
         <div className="rw-stack">
-            <p className="rw-note">
-                Value is pick number minus actual finish rank among all drafted players that season. Higher value, the more they outperformed their draft slot.
-                <br />
-                vs Pos is ppg compared to the average for that position, measuring true value against alternatives.
-            </p>
-            <ValueSection label="Steals" picks={steals} showPosRank posAvgPpg={posAvgPpg} defaultSortKey="ppg_delta" defaultSortDir="desc" />
-            <ValueSection label="Busts"  picks={busts}  showPosRank posAvgPpg={posAvgPpg} defaultSortKey="value_gap" defaultSortDir="asc"  />
+            <ValueSection label="Steals" picks={steals} posAvgPpg={posAvgPpg} defaultSortKey="value" defaultSortDir="desc" />
+            <ValueSection label="Busts"  picks={busts}  posAvgPpg={posAvgPpg} defaultSortKey="value" defaultSortDir="asc"  />
         </div>
     )
 }
@@ -570,7 +543,7 @@ export default function Draft() {
     const firstK       = allPicks.find(p => p.position === 'K') ?? null
     const totalKeepers = allPicks.filter(p => p.is_keeper).length
 
-    // Position average PPG — shared across all stamp vs-pos deltas
+    // Position average PPG, for the 1st Kicker stamp's ppg vs K avg
     const allValuePicks = valueData?.picks || []
     const posAvgPpg = (() => {
         const byPos = {}
@@ -590,17 +563,10 @@ export default function Draft() {
         return (pick.season_points / pick.weeks_active) - posAvgPpg[pick.position]
     }
 
-    // Steal / bust vs-pos deltas
-    const stealDelta = pickPpgDelta(valueData?.steal ?? null)
-    const bustDelta  = pickPpgDelta(valueData?.bust  ?? null)
-
-    // Best keeper by vs-pos delta
-    const keeperValuePicks = allValuePicks.filter(p => p.is_keeper && p.weeks_active > 0)
-    const bestKeeper = keeperValuePicks.reduce((best, p) => {
-        const d = pickPpgDelta(p), bd = pickPpgDelta(best)
-        return d != null && (bd == null || d > bd) ? p : best
-    }, null)
-    const bestKeeperDelta = pickPpgDelta(bestKeeper)
+    // Best keeper: the steal's rule, the keeper with the highest value (the API lists picks highest value first)
+    const bestKeeper = allValuePicks.find(p => p.is_keeper && p.value != null) ?? null
+    // A pick's finish at his position: RB3
+    const finish = p => (p.pos_rank ? `${p.position}${p.pos_rank}` : p.position)
 
     // First kicker vs position average
     const kickerPicks = allValuePicks.filter(p => p.position === 'K' && p.weeks_active > 0)
@@ -637,8 +603,8 @@ export default function Draft() {
                         <StatStamp
                             label="Keepers"
                             value={totalKeepers}
-                            caption={bestKeeper && bestKeeperDelta != null
-                                ? <>Best: <PlayerName id={bestKeeper.espn_player_id} name={bestKeeper.player_name} />{` · ${bestKeeper.owner} · ${bestKeeperDelta > 0 ? '+' : ''}${bestKeeperDelta.toFixed(1)} vs pos`}</>
+                            caption={bestKeeper
+                                ? <>Best: <PlayerName id={bestKeeper.espn_player_id} name={bestKeeper.player_name} />{` · ${bestKeeper.owner} · ${finish(bestKeeper)}`}</>
                                 : ''
                             }
                         />
@@ -646,14 +612,14 @@ export default function Draft() {
                             <StatStamp
                                 label="STEAL"
                                 value={`R${valueData.steal.round_num}`}
-                                caption={<><PlayerName id={valueData.steal.espn_player_id} name={valueData.steal.player_name} />{`${valueData.steal.is_keeper ? ' ★' : ''} · ${valueData.steal.season_points} pts${stealDelta != null ? ` · ${stealDelta > 0 ? '+' : ''}${stealDelta.toFixed(1)} vs pos` : ''}`}</>}
+                                caption={<><PlayerName id={valueData.steal.espn_player_id} name={valueData.steal.player_name} />{`${valueData.steal.is_keeper ? ' ★' : ''} · ${finish(valueData.steal)} · ${valueData.steal.season_points} pts`}</>}
                             />
                         )}
                         {valueData?.bust && (
                             <StatStamp
                                 label="BUST"
                                 value={`#${valueData.bust.overall_pick}`}
-                                caption={<><PlayerName id={valueData.bust.espn_player_id} name={valueData.bust.player_name} />{`${valueData.bust.is_keeper ? ' ★' : ''} · ${valueData.bust.season_points} pts${bustDelta != null ? ` · ${bustDelta > 0 ? '+' : ''}${bustDelta.toFixed(1)} vs pos` : ''}`}</>}
+                                caption={<><PlayerName id={valueData.bust.espn_player_id} name={valueData.bust.player_name} />{` · ${finish(valueData.bust)} · ${valueData.bust.season_points} pts`}</>}
                             />
                         )}
                         {firstK && (

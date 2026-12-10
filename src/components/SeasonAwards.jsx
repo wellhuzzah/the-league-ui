@@ -137,14 +137,14 @@ export default function SeasonAwards({ season }) {
                             <PlayerAward
                                 title="Draft Steal" p={a.draft_steal} points={a.draft_steal?.points}
                                 detail={a.draft_steal && <>
-                                    {a.draft_steal.position} · RD {a.draft_steal.round_num}, #{a.draft_steal.overall_pick} by <Owner id={a.draft_steal.team_id} name={a.draft_steal.owner} />
+                                    {a.draft_steal.position}{a.draft_steal.pos_rank} · RD {a.draft_steal.round_num}, #{a.draft_steal.overall_pick} by <Owner id={a.draft_steal.team_id} name={a.draft_steal.owner} />
                                     {a.draft_steal.is_keeper && ' · keeper'}
                                 </>}
                             />
                             <PlayerAward
                                 title="Draft Bust" p={a.draft_bust} points={a.draft_bust?.points} tone="minus"
                                 detail={a.draft_bust && <>
-                                    {a.draft_bust.position} · RD {a.draft_bust.round_num}, #{a.draft_bust.overall_pick} by <Owner id={a.draft_bust.team_id} name={a.draft_bust.owner} />
+                                    {a.draft_bust.position}{a.draft_bust.pos_rank} · RD {a.draft_bust.round_num}, #{a.draft_bust.overall_pick} by <Owner id={a.draft_bust.team_id} name={a.draft_bust.owner} />
                                 </>}
                             />
                         </div>
