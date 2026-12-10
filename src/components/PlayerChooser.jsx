@@ -29,6 +29,8 @@ export default function PlayerChooser({ players, onSelect, didYouMean = false })
                             {p.appearances > 0 && `${p.appearances} games`}
                             {p.appearances > 0 && p.drafted > 0 && ' · '}
                             {p.drafted > 0 && `drafted ${p.drafted}×`}
+                            {/* never started or drafted: found through adds and drops */}
+                            {!p.appearances && !p.drafted && p.added > 0 && `added ${p.added}×`}
                         </span>
                     </button>
                 ))}

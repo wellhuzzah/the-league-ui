@@ -47,6 +47,7 @@ function PositionExplorer() {
     const [posTab,      setPosTab]      = useState('scoring')
 
     const topGamesSort    = useSortable(data?.top_games       || [], 'points_scored', 'desc')
+    const bottomGamesSort = useSortable(data?.bottom_games    || [], 'points_scored', 'asc')
     const mostRosteredSort= useSortable(data?.most_rostered   || [], 'appearances',   'desc')
     const mostDraftedSort = useSortable(data?.most_drafted    || [], 'times_drafted', 'desc')
     // 3+ rows tied at a list's cutoff fold into one line
@@ -167,15 +168,15 @@ function PositionExplorer() {
                                     <table className="rw-table rw-ranked rw-2line rw-norank" style={{ width: '100%' }}>
                                         <thead>
                                             <tr>
-                                                <Th label="Player"  sortKey="player_name"   sort={topGamesSort} />
-                                                <Th label="Pts"     sortKey="points_scored" sort={topGamesSort} />
-                                                <Th label="Owner"   sortKey="owner"         sort={topGamesSort} />
-                                                <Th label="Season"  sortKey="season"        sort={topGamesSort} />
+                                                <Th label="Player"  sortKey="player_name"   sort={bottomGamesSort} />
+                                                <Th label="Pts"     sortKey="points_scored" sort={bottomGamesSort} />
+                                                <Th label="Owner"   sortKey="owner"         sort={bottomGamesSort} />
+                                                <Th label="Season"  sortKey="season"        sort={bottomGamesSort} />
                                                 <th className="num">Week</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {bottomGamesFold.shown(data.bottom_games).map((r, i) => (
+                                            {bottomGamesFold.shown(bottomGamesSort.sorted).map((r, i) => (
                                                 <tr key={i}>
                                                     <td className="name m1"><PlayerName id={r.espn_player_id} name={r.player_name} /><TeamChip abbrev={r.nfl_team} name={r.nfl_team_name} variant="text" title={`NFL team in Week ${r.week}`} /></td>
                                                     <td className="num key mk">{fmt(r.points_scored)}</td>

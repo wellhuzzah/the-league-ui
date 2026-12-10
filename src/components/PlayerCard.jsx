@@ -75,8 +75,10 @@ function CardBody({ player, overlay, startOn }) {
     const hasTxns  = txnData.results.length    > 0
 
     // Opened from the draft page: the draft history. Anywhere else: the game log. A tab with nothing in
-    // it falls back to the other (no box scores before 2018, and not every player was drafted).
+    // it falls back to the other (no box scores before 2018, and not every player was drafted). A
+    // player who was only ever added or dropped opens on the transactions.
     const [tab, setTab] = useState(() => {
+        if (!hasBox && !hasDraft && hasTxns) return 'moves'
         if (startOn === 'draft') return hasDraft || !hasBox ? 'draft' : 'gamelog'
         return hasBox || !hasDraft ? 'gamelog' : 'draft'
     })
@@ -110,7 +112,8 @@ function CardBody({ player, overlay, startOn }) {
 
     // The card's name is the player's latest (ESPN renames: "Mark Ingram" -> "Mark Ingram II")
     const playerName = player.player_name
-    const position   = boxData.results[0]?.position || draftResults[0]?.position
+    const position   = boxData.results[0]?.position || draftResults[0]?.position || txnData.results.at(-1)?.position
+    const movesOnly  = !hasBox && !hasDraft && hasTxns
 
     const head = (
         <>
@@ -122,6 +125,9 @@ function CardBody({ player, overlay, startOn }) {
                     <span className="rw-sub" style={{ letterSpacing: '0.1em' }}>
                         {hasDraft && <>Drafted {draftCount} time{draftCount !== 1 ? 's' : ''}</>}
                         {hasBox && <>{hasDraft && ' · '}{boxData.total_appearances} wks scoring data</>}
+                        {movesOnly && (txnData.times_added > 0
+                            ? <>Added {txnData.times_added} time{txnData.times_added !== 1 ? 's' : ''}</>
+                            : <>Dropped {txnData.times_dropped} time{txnData.times_dropped !== 1 ? 's' : ''}</>)}
                     </span>
                 </div>
                 {(position || player.nfl_team) && (
