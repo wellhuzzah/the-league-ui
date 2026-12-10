@@ -483,6 +483,7 @@ button.placard-tab { line-height: inherit; }
 .rw-awards.two { grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 12px) / 2)), 1fr)); }
 .rw-data .rw-awards .stat-stamp { min-width: 0; }
 .rw-award .val { font-variant-numeric: tabular-nums; }
+.rw-award .val .unit { font-size: 14px; font-weight: 600; color: var(--steel-1); }
 .rw-award.plus .val { color: var(--win); }
 .rw-award.minus .val { color: var(--loss); }
 .rw-data .rw-award .cap { line-height: 1.45; }

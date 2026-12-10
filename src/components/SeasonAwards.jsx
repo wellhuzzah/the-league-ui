@@ -14,6 +14,9 @@ const cx = (...names) => names.filter(Boolean).join(' ')
 
 const Owner = ({ id, name }) => <Link className="ow" to={`/teams/${id}`}>{name}</Link>
 
+// A number with its unit, for a card whose number isn't obviously points
+const Points = ({ n }) => <>{fmt(n)} <span className="unit">points</span></>
+
 // One award: what it is, the number, who won it, then what happened
 function Award({ title, value, who, detail, tone }) {
     return (
@@ -27,12 +30,13 @@ function Award({ title, value, who, detail, tone }) {
 }
 
 // A single-game award; value defaults to the team's score
-function GameAward({ title, g, value }) {
+function GameAward({ title, g, value, tone }) {
     if (!g) return <Award title={title} />
     const verb = g.result === 'W' ? 'beat' : g.result === 'L' ? 'lost to' : 'tied'
     return (
         <Award
             title={title}
+            tone={tone}
             value={value ?? <>{fmt(g.score)}<AdjMark adj={g.adjustment} /></>}
             who={<><Owner id={g.team_id} name={g.owner} /> · WK {g.week}{gameTagSuffix(g)}</>}
             detail={<>
@@ -60,9 +64,9 @@ const Player = ({ p }) => (
     <><PlayerName id={p.espn_player_id} name={p.player_name} /><TeamChip abbrev={p.nfl_team} name={p.nfl_team_name} variant="text" title="NFL team" /></>
 )
 
-function PlayerAward({ title, p, points, detail }) {
+function PlayerAward({ title, p, points, detail, tone }) {
     if (!p) return <Award title={title} />
-    return <Award title={title} value={fmt(points)} who={<Player p={p} />} detail={detail} />
+    return <Award title={title} tone={tone} value={fmt(points)} who={<Player p={p} />} detail={detail} />
 }
 
 const pickup = (w) => w.type === 'WAIVER' ? `$${w.bid_amount ?? 0} waiver claim` : 'free agent'
@@ -90,17 +94,14 @@ export default function SeasonAwards({ season }) {
         <>
             <div className="rw-block rw-fill">
                 <h2 className="rw-label">Games</h2>
-                <p className="rw-note">
-                    {inProgress && <>In progress · through week {throughWeek}. </>}
-                    Ties not included. This isn&rsquo;t soccer.
-                </p>
+                {inProgress && <p className="rw-note">In progress · through week {throughWeek}.</p>}
                 <div className="rw-awards">
                     <GameAward title="High Score" g={a.high_score} />
-                    <GameAward title="Low Score" g={a.low_score} />
+                    <GameAward title="Low Score" g={a.low_score} tone="minus" />
                     <GameAward title="Biggest Blowout" g={a.blowout} value={blowout} />
                     <GameAward title="Closest Game" g={a.closest} value={closest} />
                     <GameAward title="Heartbreaker" g={a.heartbreaker} />
-                    <GameAward title="Ugly Win" g={a.ugly_win} />
+                    <GameAward title="Fugly" g={a.ugly_win} tone="minus" />
                 </div>
             </div>
 
@@ -141,7 +142,7 @@ export default function SeasonAwards({ season }) {
                                 </>}
                             />
                             <PlayerAward
-                                title="Draft Bust" p={a.draft_bust} points={a.draft_bust?.points}
+                                title="Draft Bust" p={a.draft_bust} points={a.draft_bust?.points} tone="minus"
                                 detail={a.draft_bust && <>
                                     {a.draft_bust.position} · RD {a.draft_bust.round_num}, #{a.draft_bust.overall_pick} by <Owner id={a.draft_bust.team_id} name={a.draft_bust.owner} />
                                 </>}
@@ -155,19 +156,19 @@ export default function SeasonAwards({ season }) {
                         <div className="rw-awards">
                             <Award
                                 title="Benchwarmer"
-                                value={a.benchwarmer && fmt(a.benchwarmer.bench_points)}
+                                value={a.benchwarmer && <Points n={a.benchwarmer.bench_points} />}
                                 who={a.benchwarmer && <Owner id={a.benchwarmer.team_id} name={a.benchwarmer.owner} />}
-                                detail={a.benchwarmer && `left on the bench · ${a.benchwarmer.flips ? plural(a.benchwarmer.flips, 'loss', 'losses') : 'no losses'} it would have won`}
+                                detail={a.benchwarmer && `left on the bench · ${a.benchwarmer.flips ? plural(a.benchwarmer.flips, 'defeat', 'defeats') : 'no defeats'} snatched from the jaws of victory`}
                             />
                             <Award
-                                title="Sharpest Lineups"
+                                title="Nailed It"
                                 value={a.sharpest && `${(a.sharpest.efficiency * 100).toFixed(1)}%`}
                                 who={a.sharpest && <Owner id={a.sharpest.team_id} name={a.sharpest.owner} />}
                                 detail={a.sharpest && `of the best possible points started · ${fmt(a.sharpest.bench_points)} left on the bench`}
                             />
                             <Award
-                                title="Coulda Won"
-                                value={a.coulda_won && fmt(a.coulda_won.bench_points)}
+                                title="Ope"
+                                value={a.coulda_won && <Points n={a.coulda_won.bench_points} />}
                                 who={a.coulda_won && <><Owner id={a.coulda_won.team_id} name={a.coulda_won.owner} /> · WK {a.coulda_won.week}</>}
                                 detail={a.coulda_won && <>
                                     left on the bench in a {fmt(a.coulda_won.lost_by)}-point loss to <Owner id={a.coulda_won.opp_id} name={a.coulda_won.opponent} />
